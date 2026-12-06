@@ -1,4 +1,4 @@
-FROM php:8.5.12-fpm-trixie
+FROM php:8.5.13-fpm-trixie
 
 WORKDIR /var/www/backend
 
@@ -19,7 +19,7 @@ RUN apt-get update \
 COPY infra/docker/php/uploads.ini /usr/local/etc/php/conf.d/uploads.ini
 COPY infra/docker/php/security.ini /usr/local/etc/php/conf.d/security.ini
 
-COPY --from=composer:2.10.3 /usr/bin/composer /usr/bin/composer
+COPY --from=composer:2.11.3 /usr/bin/composer /usr/bin/composer
 
 COPY apps/chku-backend/composer.json apps/chku-backend/composer.lock ./
 RUN composer install --no-dev --no-interaction --prefer-dist --no-scripts --no-autoloader
