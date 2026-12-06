@@ -4,6 +4,7 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Sentry\Laravel\Integration;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -32,5 +33,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command('reminders:reading-progress')->weeklyOn(1, '10:00');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // Reported exceptions go to error tracking (config/sentry.php).
+        Integration::handles($exceptions);
     })->create();

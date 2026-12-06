@@ -173,6 +173,7 @@ Deployment is automated via GitHub Actions. The workflow lives in `.github/workf
 - Server: VPS with Docker, git, make installed
 - Repo cloned at `/var/www/chku`
 - `.env` configured manually on first setup (never committed)
+- Error tracking: `SENTRY_LARAVEL_DSN` and `SENTRY_ENVIRONMENT=production` in `.env` send reported exceptions to the owner's Rustrak over Tailscale (`config/sentry.php`: no request bodies, SQL bindings or default PII); `make prod` sets `SENTRY_RELEASE` to the deployed commit
 - Caddy reverse proxy on host, proxying to container nginx on `127.0.0.1:8080`
 - Caddy config versioned in `infra/caddy/Caddyfile` (security headers, zstd/gzip, www→non-www redirect, access logs)
 - Container nginx is bound to `127.0.0.1:8080:80` in prod compose — NOT exposed to the internet

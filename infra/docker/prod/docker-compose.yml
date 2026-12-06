@@ -22,6 +22,9 @@ services:
       - db
     env_file:
       - ../../../apps/chku-backend/.env
+    environment:
+      # Error events name the deployed commit (Makefile `prod`).
+      SENTRY_RELEASE: ${SENTRY_RELEASE:-}
     volumes:
       - backend_storage_public:/var/www/backend/storage/app/public
     extra_hosts:
@@ -43,6 +46,9 @@ services:
       - db
     env_file:
       - ../../../apps/chku-backend/.env
+    environment:
+      # Error events name the deployed commit (Makefile `prod`).
+      SENTRY_RELEASE: ${SENTRY_RELEASE:-}
     volumes:
       - backend_storage_public:/var/www/backend/storage/app/public
     extra_hosts:
@@ -66,6 +72,9 @@ services:
       - db
     env_file:
       - ../../../apps/chku-backend/.env
+    environment:
+      # Error events name the deployed commit (Makefile `prod`).
+      SENTRY_RELEASE: ${SENTRY_RELEASE:-}
     extra_hosts:
       - "host.docker.internal:172.30.10.1"
     command: php artisan schedule:work
