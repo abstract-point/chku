@@ -72,6 +72,10 @@ jobs:
           username: ${{ secrets.PROD_USER }}
           key: ${{ secrets.PROD_SSH_KEY }}
           port: ${{ secrets.PROD_PORT }}
+          # The server builds the images itself; a new PHP base image recompiles
+          # the extensions, which outlasts the 10-minute default. A timeout drops
+          # the session and kills the deploy halfway.
+          command_timeout: 30m
           script: |
             cd /var/www/chku
             make deploy
