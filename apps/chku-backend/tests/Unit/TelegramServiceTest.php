@@ -35,4 +35,25 @@ class TelegramServiceTest extends TestCase
             && $request['chat_id'] === '12345'
             && $request['text'] === 'Test message');
     }
+
+    public function test_sends_message_through_configured_api_base(): void
+    {
+        Config::set('telegram.bot_token', 'test-token');
+        Config::set('telegram.message_thread_id', null);
+        Config::set('telegram.api_base', 'https://tg-relay.example.com/');
+        Config::set('telegram.proxy', null);
+        Config::set('telegram.retry_times', 1);
+
+        Http::fake([
+            'https://tg-relay.example.com/*' => Http::response([
+                'ok' => true,
+                'result' => ['message_id' => 2],
+            ]),
+        ]);
+
+        $result = app(TelegramService::class)->sendMessage('12345', 'Relayed message');
+
+        $this->assertSame(['message_id' => 2], $result);
+        Http::assertSent(fn ($request) => $request->url() === 'https://tg-relay.example.com/bottest-token/sendMessage');
+    }
 }

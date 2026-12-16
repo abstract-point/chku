@@ -10,8 +10,6 @@ use RuntimeException;
 
 final class TelegramService
 {
-    private const API_BASE = 'https://api.telegram.org/bot';
-
     public function sendMessage(string $chatId, string $text, string $parseMode = 'MarkdownV2'): ?array
     {
         $token = config('telegram.bot_token');
@@ -43,7 +41,9 @@ final class TelegramService
             $request = $request->withOptions(['proxy' => $proxy]);
         }
 
-        $response = $request->post(self::API_BASE . $token . '/sendMessage', $payload);
+        $apiBase = rtrim((string) config('telegram.api_base', 'https://api.telegram.org'), '/');
+
+        $response = $request->post($apiBase . '/bot' . $token . '/sendMessage', $payload);
 
         if (! $response->successful()) {
             Log::error('Telegram API error', [
