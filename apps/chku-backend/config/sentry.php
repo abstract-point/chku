@@ -30,6 +30,10 @@ return [
     'send_default_pii' => false,
     'max_request_body_size' => 'never',
 
+    // HTTP client breadcrumbs quote request URLs, and Telegram Bot API URLs
+    // carry the bot token and the relay's secret path.
+    'before_breadcrumb' => [App\Support\TelegramSecretRedactor::class, 'beforeBreadcrumb'],
+
     'enable_logs' => false,
     'enable_metrics' => false,
 

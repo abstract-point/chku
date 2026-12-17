@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Support\TelegramSecretRedactor;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
@@ -43,12 +44,18 @@ final class TelegramService
 
         $apiBase = rtrim((string) config('telegram.api_base', 'https://api.telegram.org'), '/');
 
-        $response = $request->post($apiBase . '/bot' . $token . '/sendMessage', $payload);
+        try {
+            $response = $request->post($apiBase . '/bot' . $token . '/sendMessage', $payload);
+        } catch (\Throwable $e) {
+            // HTTP client errors quote the request URL, which holds the token.
+            // The original is not chained: Sentry would report its message too.
+            throw new RuntimeException(TelegramSecretRedactor::redact($e->getMessage()));
+        }
 
         if (! $response->successful()) {
             Log::error('Telegram API error', [
                 'status' => $response->status(),
-                'body' => $response->body(),
+                'body' => TelegramSecretRedactor::redact($response->body()),
             ]);
 
             return null;
